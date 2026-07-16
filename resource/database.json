@@ -1,0 +1,66 @@
+{
+  "roles": [
+    { "id": "1", "name": "ADMIN" },
+    { "id": "2", "name": "RECRUITER" },
+    { "id": "3", "name": "SEEKER" }
+  ],
+  "accounts": [
+    { "id": "1", "email": "admin@goodjobs.com", "passwordHash": "BCRYPT_HASH_123", "roleId": "1", "status": "ACTIVE", "createdAt": "2026-07-13T00:00:00Z" },
+    { "id": "2", "email": "recruiter1@gmail.com", "passwordHash": "BCRYPT_HASH_123", "roleId": "2", "status": "ACTIVE", "createdAt": "2026-07-13T00:00:00Z" },
+    { "id": "4", "email": "seeker1@gmail.com", "passwordHash": "BCRYPT_HASH_123", "roleId": "3", "status": "ACTIVE", "createdAt": "2026-07-13T00:00:00Z" }
+  ],
+  "user_profiles": [
+    { "id": "1", "userId": "1", "fullName": "System Admin", "phone": "0123456789", "avatarUrl": "" },
+    { "id": "2", "userId": "2", "fullName": "John Recruiter", "phone": "0987654321", "avatarUrl": "https://example.com/avatar2.jpg" },
+    { "id": "4", "userId": "4", "fullName": "Alex Seeker", "phone": "0111222333", "avatarUrl": "https://example.com/avatar4.jpg" }
+  ],
+  "otps": [
+    { "id": "1", "otpCode": "123456", "expiredAt": "2026-07-14T00:00:00Z", "isUsed": false, "accountId": "4" }
+  ],
+  "companies": [
+    { "id": "1", "name": "FPT Software", "description": "Global IT Services", "logoUrl": "https://example.com/fpt.png", "recruiterId": "2" },
+    { "id": "2", "name": "VNG Corporation", "description": "Tech Giant", "logoUrl": "https://example.com/vng.png", "recruiterId": "3" }
+  ],
+  "audit_logs": [
+    { "id": "1", "entityType": "Company", "entityId": "1", "action": "UPDATE_DESCRIPTION", "timestamp": "2026-07-13T10:00:00Z" }
+  ],
+  "job_categories": [
+    { "id": "1", "name": "Software Development" },
+    { "id": "2", "name": "Data Science" },
+    { "id": "3", "name": "Design" }
+  ],
+  "jobs": [
+    { "id": "1", "companyId": "1", "company": "FPT Software", "title": "Senior Backend Engineer", "position": "Senior", "description": "Java Spring Boot, Microservices", "salary": 2500, "location": "Ho Chi Minh City", "categoryId": "1", "isUrgent": true, "status": "Approved" },
+    { "id": "2", "companyId": "2", "company": "VNG Corporation", "title": "AI Data Engineer", "position": "Mid-level", "description": "Python, TensorFlow, PyTorch", "salary": 2000, "location": "Hanoi", "categoryId": "2", "isUrgent": false, "status": "Approved" },
+    { "id": "3", "companyId": "1", "company": "FPT Software", "title": "Frontend React Developer", "position": "Junior", "description": "ReactJS, Redux, Tailwind", "salary": 1200, "location": "Da Nang", "categoryId": "1", "isUrgent": true, "status": "Approved" },
+    { "id": "4", "companyId": "2", "company": "VNG Corporation", "title": "Product Designer (UI/UX)", "position": "Senior", "description": "Figma, User Research, Prototyping", "salary": 2200, "location": "Ho Chi Minh City", "categoryId": "3", "isUrgent": false, "status": "Approved" },
+    { "id": "5", "companyId": "3", "company": "Momo", "title": "Mobile Developer (Flutter)", "position": "Mid-level", "description": "Flutter, Dart, Mobile App Architecture", "salary": 1800, "location": "Ho Chi Minh City", "categoryId": "1", "isUrgent": true, "status": "Approved" },
+    { "id": "6", "companyId": "3", "company": "Momo", "title": "DevOps Engineer", "position": "Senior", "description": "AWS, Kubernetes, CI/CD pipelines", "salary": 3000, "location": "Ho Chi Minh City", "categoryId": "1", "isUrgent": false, "status": "Approved" },
+    { "id": "7", "companyId": "4", "company": "Shopee", "title": "Data Analyst", "position": "Junior", "description": "SQL, Python, Tableau", "salary": 1000, "location": "Hanoi", "categoryId": "2", "isUrgent": false, "status": "Approved" },
+    { "id": "8", "companyId": "4", "company": "Shopee", "title": "Engineering Manager", "position": "Manager", "description": "Team management, System Architecture", "salary": 4500, "location": "Hanoi", "categoryId": "1", "isUrgent": true, "status": "Approved" },
+    { "id": "9", "companyId": "1", "company": "FPT Software", "title": "Quality Assurance (QA)", "position": "Mid-level", "description": "Manual & Automation Testing", "salary": 1400, "location": "Da Nang", "categoryId": "1", "isUrgent": false, "status": "Pending" },
+    { "id": "10", "companyId": "2", "company": "VNG Corporation", "title": "System Administrator", "position": "Mid-level", "description": "Linux, Networking, Security", "salary": 1600, "location": "Ho Chi Minh City", "categoryId": "1", "isUrgent": false, "status": "Rejected" }
+  ],
+  "cvs": [
+    { "id": "1", "uploaderId": "4", "cloudUrl": "https://drive.google.com/test-cv", "fileName": "CV_Alex_Backend.pdf", "uploadedAt": "2026-07-13T08:00:00Z" }
+  ],
+  "applications": [
+    { "id": "1", "jobId": "1", "seekerId": "4", "cvFileId": "1", "status": "PENDING", "appliedAt": "2026-07-13T09:00:00Z" }
+  ],
+  "messages": [
+    { "id": "1", "senderId": "2", "receiverId": "4", "content": "Hi Alex, we received your CV.", "sentAt": "2026-07-13T10:00:00Z" }
+  ],
+  "feedbacks": [
+    { "id": "1", "userId": "4", "content": "Great platform!", "rating": 5, "createdAt": "2026-07-13T11:00:00Z" }
+  ],
+  "notifications": [
+    { "id": "1", "userId": "2", "message": "Alex Seeker applied for Senior Backend Engineer", "type": "APPLY", "refId": "1", "status": "UNREAD" }
+  ],
+  "user_interaction_logs": [
+    { "id": "1", "userId": "4", "jobId": "1", "interactionType": "VIEW", "timestamp": "2026-07-13T08:50:00Z" },
+    { "id": "2", "userId": "4", "jobId": "1", "interactionType": "APPLY", "timestamp": "2026-07-13T09:00:00Z" }
+  ],
+  "job_recommendation_caches": [
+    { "id": "1", "userId": "4", "recommendedJobIds": ["1", "2"], "updatedAt": "2026-07-13T00:00:00Z" }
+  ]
+}
