@@ -29,6 +29,12 @@
     { "id": "2", "name": "Data Science" },
     { "id": "3", "name": "Design" }
   ],
+  "skills": [
+    { "id": "1", "name": "ReactJS" },
+    { "id": "2", "name": "NodeJS" },
+    { "id": "3", "name": "Java" },
+    { "id": "4", "name": "Python" }
+  ],
   "jobs": [
     { "id": "1", "companyId": "1", "company": "FPT Software", "title": "Senior Backend Engineer", "position": "Senior", "description": "Java Spring Boot, Microservices", "salary": 2500, "location": "Ho Chi Minh City", "categoryId": "1", "isUrgent": true, "status": "Approved" },
     { "id": "2", "companyId": "2", "company": "VNG Corporation", "title": "AI Data Engineer", "position": "Mid-level", "description": "Python, TensorFlow, PyTorch", "salary": 2000, "location": "Hanoi", "categoryId": "2", "isUrgent": false, "status": "Approved" },

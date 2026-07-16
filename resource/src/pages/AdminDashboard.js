@@ -7,12 +7,21 @@ export default function AdminDashboard() {
   const [companies, setCompanies] = useState([]);
   const [categories, setCategories] = useState([]);
   const [feedbacks, setFeedbacks] = useState([]);
+  const [skills, setSkills] = useState([]);
+  const [seekers, setSeekers] = useState([]);
+  const [profiles, setProfiles] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
+  const [selectedSeeker, setSelectedSeeker] = useState("");
 
   const load = () => {
     API.get("/jobs").then((res) => setJobs(res.data));
     API.get("/companies").then((res) => setCompanies(res.data));
     API.get("/job_categories").then((res) => setCategories(res.data));
     API.get("/feedbacks").then((res) => setFeedbacks(res.data));
+    API.get("/skills").then((res) => setSkills(res.data));
+    API.get("/accounts?roleId=3").then((res) => setSeekers(res.data));
+    API.get("/user_profiles").then((res) => setProfiles(res.data));
+    API.get("/job_recommendation_caches").then((res) => setRecommendations(res.data));
   };
 
   useEffect(() => {
@@ -52,6 +61,54 @@ export default function AdminDashboard() {
       await API.post("/job_categories", { id: Date.now().toString(), name });
       load();
     }
+  };
+
+  const deleteSkill = async (id) => {
+    await API.delete(`/skills/${id}`);
+    load();
+  };
+
+  const addSkill = async () => {
+    const name = window.prompt("Enter new skill name:");
+    if (name) {
+      await API.post("/skills", { id: Date.now().toString(), name });
+      load();
+    }
+  };
+
+  const getSeekerSkills = (seekerId) => {
+    const profile = profiles.find(p => p.userId === seekerId);
+    if (!profile || !profile.skills) return [];
+    return skills.filter(s => profile.skills.includes(s.id));
+  };
+
+  const getMatchingJobs = (seekerSkills) => {
+    if (!seekerSkills || seekerSkills.length === 0) return [];
+    return jobs.filter(job => {
+      const text = (job.title + " " + job.description).toLowerCase();
+      return seekerSkills.some(s => text.includes(s.name.toLowerCase()));
+    });
+  };
+
+  const saveRecommendation = async (seekerId, matchingJobs) => {
+    const jobIds = matchingJobs.map(j => j.id);
+    const existing = recommendations.find(r => r.userId === seekerId);
+    if (existing) {
+      await API.put(`/job_recommendation_caches/${existing.id}`, {
+        ...existing,
+        recommendedJobIds: jobIds,
+        updatedAt: new Date().toISOString()
+      });
+    } else {
+      await API.post("/job_recommendation_caches", {
+        id: Date.now().toString(),
+        userId: seekerId,
+        recommendedJobIds: jobIds,
+        updatedAt: new Date().toISOString()
+      });
+    }
+    alert("Recommendations saved for seeker!");
+    load();
   };
 
   return (
@@ -118,6 +175,19 @@ export default function AdminDashboard() {
           </ul>
         </Tab>
 
+        <Tab eventKey="skills" title="Manage Skills">
+          <Button variant="primary" className="mb-3 mt-3" onClick={addSkill}>+ Add Skill</Button>
+          {skills.length === 0 && <p>No skills found.</p>}
+          <ul className="list-group mb-4">
+            {skills.map((skill) => (
+              <li key={skill.id} className="list-group-item d-flex justify-content-between align-items-center">
+                {skill.name}
+                <Button variant="outline-danger" size="sm" onClick={() => deleteSkill(skill.id)}>Delete</Button>
+              </li>
+            ))}
+          </ul>
+        </Tab>
+
         <Tab eventKey="feedbacks" title="Review Feedback">
           {feedbacks.length === 0 && <p className="mt-3">No feedback found.</p>}
           <div className="mt-3">
@@ -129,6 +199,66 @@ export default function AdminDashboard() {
                 </Card.Body>
               </Card>
             ))}
+          </div>
+        </Tab>
+
+        <Tab eventKey="matching" title="Seeker Matching">
+          <div className="mt-4">
+            <h5 className="mb-3">Select Seeker to Match Jobs</h5>
+            <select 
+              className="form-select mb-4" 
+              value={selectedSeeker} 
+              onChange={(e) => setSelectedSeeker(e.target.value)}
+            >
+              <option value="">-- Select a Seeker --</option>
+              {seekers.map(s => {
+                const p = profiles.find(pr => pr.userId === s.id);
+                return <option key={s.id} value={s.id}>{p?.fullName || s.email} ({s.email})</option>;
+              })}
+            </select>
+
+            {selectedSeeker && (
+              <div>
+                {(() => {
+                  const seekerSkills = getSeekerSkills(selectedSeeker);
+                  const matchingJobs = getMatchingJobs(seekerSkills);
+                  
+                  return (
+                    <>
+                      <div className="mb-3">
+                        <strong>Seeker Skills: </strong> 
+                        {seekerSkills.length > 0 
+                          ? seekerSkills.map(s => <span key={s.id} className="badge bg-info me-1">{s.name}</span>)
+                          : <span className="text-muted">No skills added by this seeker.</span>
+                        }
+                      </div>
+
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <h6>Matching Jobs ({matchingJobs.length})</h6>
+                        <Button 
+                          variant="success" 
+                          disabled={matchingJobs.length === 0}
+                          onClick={() => saveRecommendation(selectedSeeker, matchingJobs)}
+                        >
+                          Send Recommendations
+                        </Button>
+                      </div>
+
+                      {matchingJobs.length === 0 && <p className="text-muted">No jobs match this seeker's skills.</p>}
+                      
+                      {matchingJobs.map(job => (
+                        <Card key={job.id} className="mb-2 shadow-sm border-0">
+                          <Card.Body className="py-2">
+                            <strong>{job.title}</strong> at {job.company}
+                            <div className="text-muted small">{job.description}</div>
+                          </Card.Body>
+                        </Card>
+                      ))}
+                    </>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         </Tab>
       </Tabs>

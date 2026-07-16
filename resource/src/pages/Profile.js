@@ -12,6 +12,9 @@ export default function Profile() {
   const [phone, setPhone] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   
+  const [allSkills, setAllSkills] = useState([]);
+  const [selectedSkills, setSelectedSkills] = useState([]);
+  
   const [message, setMessage] = useState({ type: "", text: "" });
   const [saving, setSaving] = useState(false);
 
@@ -24,7 +27,17 @@ export default function Profile() {
     if (!user) return;
     fetchProfile();
     fetchCV();
+    if (user.roleId === "3") {
+      fetchSkills();
+    }
   }, [user]);
+
+  const fetchSkills = async () => {
+    try {
+      const res = await API.get("/skills");
+      setAllSkills(res.data || []);
+    } catch (e) { console.error(e); }
+  };
 
   const fetchCV = async () => {
     try {
@@ -46,6 +59,7 @@ export default function Profile() {
         setFullName(userProfile.fullName || "");
         setPhone(userProfile.phone || "");
         setAvatarUrl(userProfile.avatarUrl || "");
+        setSelectedSkills(userProfile.skills || []);
       }
     } catch (error) {
       console.error("Error fetching profile", error);
@@ -64,7 +78,8 @@ export default function Profile() {
         userId: user.id,
         fullName,
         phone,
-        avatarUrl
+        avatarUrl,
+        skills: selectedSkills
       };
 
       if (profile) {
@@ -190,6 +205,34 @@ export default function Profile() {
                     style={{ borderRadius: '12px' }}
                   />
                 </Form.Group>
+
+                {user?.roleId === "3" && (
+                  <>
+                    <hr className="my-4" />
+                    <h5 className="fw-bold mb-3">My Skills</h5>
+                    <Form.Group className="mb-4">
+                      <Row>
+                        {allSkills.map(skill => (
+                          <Col xs={6} md={4} key={skill.id} className="mb-2">
+                            <Form.Check 
+                              type="checkbox"
+                              id={`skill-${skill.id}`}
+                              label={skill.name}
+                              checked={selectedSkills.includes(skill.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedSkills([...selectedSkills, skill.id]);
+                                } else {
+                                  setSelectedSkills(selectedSkills.filter(id => id !== skill.id));
+                                }
+                              }}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+                    </Form.Group>
+                  </>
+                )}
 
                 <hr className="my-4" />
                 <h5 className="fw-bold mb-3">CV Management</h5>
